@@ -60,7 +60,7 @@ def test_cli_generate_params(capsys):
     task = json.loads(capsys.readouterr().out)
     assert task["params"]["n_jobs"] == 4
     assert task["custom"] is True
-    assert "+custom-" in task["task_id"]
+    assert "+custom-" in task["id"]
 
 
 @pytest.mark.parametrize("params", ["{not json", "[1]", '{"nope": 1}'])
