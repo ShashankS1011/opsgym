@@ -69,7 +69,7 @@ def test_cli_generate_bad_params(capsys, params):
     assert main(args) == 2
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert captured.err.startswith("opsgym: error: ")
+    assert captured.err.startswith(f"opsgym {args[0]}: error: ")
     assert len(captured.err.splitlines()) == 1
 
 
@@ -86,7 +86,7 @@ def test_cli_user_errors_are_concise(tmp_path, capsys, case):
     assert main(args) == 2
     captured = capsys.readouterr()
     assert captured.out == ""
-    assert captured.err.startswith("opsgym: error: ")
+    assert captured.err.startswith(f"opsgym {args[0]}: error: ")
     assert len(captured.err.splitlines()) == 1
     assert "Traceback" not in captured.err
 
