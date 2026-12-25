@@ -22,7 +22,6 @@ def _families(a: argparse.Namespace) -> int:
                 {
                     "name": fam.name,
                     "title": fam.title,
-                    "version": fam.version,
                     "sense": fam.sense,
                     "objective_name": fam.objective_name,
                     "repair": fam.repair,
