@@ -141,7 +141,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     try:
         return args.fn(args)
     except (OSError, ValueError, KeyError) as exc:
-        print(f"opsgym: error: {exc}", file=sys.stderr)
+        print(f"opsgym {args.cmd}: error: {exc}", file=sys.stderr)
         return 2
 
 
