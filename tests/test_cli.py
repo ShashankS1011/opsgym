@@ -36,6 +36,42 @@ def test_cli_generate_verify_roundtrip(tmp_path, capsys):
     assert len((tmp_path / "x.jsonl").read_text().splitlines()) == 1
 
 
+def test_cli_families_json(capsys):
+    assert main(["families", "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    knapsack = next(row for row in rows if row["name"] == "knapsack")
+    assert set(knapsack) == {
+        "name",
+        "title",
+        "version",
+        "sense",
+        "objective_name",
+        "repair",
+        "presets",
+    }
+    assert knapsack["sense"] == "max"
+    assert knapsack["presets"]["easy"]["n_items"] == 8
+
+
+def test_cli_generate_params(capsys):
+    args = ["generate", "knapsack", "--difficulty", "easy", "--params", '{"n_items": 5}']
+    assert main(args) == 0
+    task = json.loads(capsys.readouterr().out)
+    assert task["params"]["n_items"] == 5
+    assert task["custom"] is True
+    assert len(task["instance"]["values"]) == 5
+
+
+@pytest.mark.parametrize("params", ["{not json", "[1]", '{"nope": 1}'])
+def test_cli_generate_bad_params(capsys, params):
+    args = ["generate", "knapsack", "--params", params]
+    assert main(args) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err.startswith("opsgym: error: ")
+    assert len(captured.err.splitlines()) == 1
+
+
 @pytest.mark.parametrize("case", ["missing_task", "bad_json", "wrong_shape", "negative_seed"])
 def test_cli_user_errors_are_concise(tmp_path, capsys, case):
     task = tmp_path / "task.json"
