@@ -39,11 +39,12 @@ def test_cli_generate_verify_roundtrip(tmp_path, capsys):
 def test_cli_families_json(capsys):
     assert main(["families", "--json"]) == 0
     rows = json.loads(capsys.readouterr().out)
+    assert len(rows) == 7
+    assert all(set(row["presets"]) == {"easy", "medium", "hard"} for row in rows)
     knapsack = next(row for row in rows if row["name"] == "knapsack")
     assert set(knapsack) == {
         "name",
         "title",
-        "version",
         "sense",
         "objective_name",
         "repair",
@@ -54,12 +55,12 @@ def test_cli_families_json(capsys):
 
 
 def test_cli_generate_params(capsys):
-    args = ["generate", "knapsack", "--difficulty", "easy", "--params", '{"n_items": 5}']
+    args = ["generate", "jobshop", "--seed", "1", "--params", '{"n_jobs": 4}']
     assert main(args) == 0
     task = json.loads(capsys.readouterr().out)
-    assert task["params"]["n_items"] == 5
+    assert task["params"]["n_jobs"] == 4
     assert task["custom"] is True
-    assert len(task["instance"]["values"]) == 5
+    assert "+custom-" in task["task_id"]
 
 
 @pytest.mark.parametrize("params", ["{not json", "[1]", '{"nope": 1}'])
